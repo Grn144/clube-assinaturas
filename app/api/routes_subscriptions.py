@@ -1,7 +1,8 @@
 # app/api/routes_subscriptions.py
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app.api.ratelimit import limiter
 from app.api.schemas import CheckoutIn, CheckoutOut, SubscriptionOut
 from app.db import get_db
 from app.repositories import subscription_repo
@@ -11,7 +12,8 @@ router = APIRouter(prefix="/subscriptions")
 
 
 @router.post("/checkout", response_model=CheckoutOut)
-def criar_checkout(payload: CheckoutIn, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def criar_checkout(request: Request, payload: CheckoutIn, db: Session = Depends(get_db)):
     try:
         url = subscription_service.start_checkout(db, payload.email, payload.plan_id)
     except subscription_service.PlanNotFound:

@@ -2,16 +2,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter
-from slowapi.util import get_remote_address
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from app.adapters.mailer.resend_mailer import ResendMailer
 from app.api import routes_plans, routes_subscriptions, routes_webhooks
+from app.api.ratelimit import limiter
 from app.api.security import SecurityHeadersMiddleware
 from app.config import get_settings
 
 settings = get_settings()
-limiter = Limiter(key_func=get_remote_address)
 
 
 def get_mailer():
@@ -20,6 +20,7 @@ def get_mailer():
 
 app = FastAPI(title="Clube de Assinaturas")
 app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
