@@ -1,6 +1,8 @@
 # tests/test_models.py
 from datetime import datetime
 
+from sqlalchemy import text
+
 from app.domain.enums import SubscriptionStatus
 from app.domain.models import Customer, Plan, Subscription
 
@@ -21,3 +23,8 @@ def test_cria_assinatura_pending(db_session):
     assert sub.status is SubscriptionStatus.PENDING
     db_session.refresh(customer)
     assert isinstance(customer.created_at, datetime)
+
+    raw = db_session.execute(
+        text("select status from subscriptions where id = :i"), {"i": sub.id}
+    ).scalar()
+    assert raw == "pending"

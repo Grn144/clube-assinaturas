@@ -38,7 +38,8 @@ class Subscription(Base):
     plan_id: Mapped[int] = mapped_column(ForeignKey("plans.id"))
     stripe_subscription_id: Mapped[str | None] = mapped_column(String(120), unique=True, index=True)
     status: Mapped[SubscriptionStatus] = mapped_column(
-        SAEnum(SubscriptionStatus, native_enum=False, length=20),
+        SAEnum(SubscriptionStatus, native_enum=False, length=20,
+               values_callable=lambda enum_cls: [e.value for e in enum_cls]),
         default=SubscriptionStatus.PENDING,
     )
     current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -64,7 +65,10 @@ class EmailLog(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"))
-    type: Mapped[EmailType] = mapped_column(SAEnum(EmailType, native_enum=False, length=30))
+    type: Mapped[EmailType] = mapped_column(
+        SAEnum(EmailType, native_enum=False, length=30,
+               values_callable=lambda enum_cls: [e.value for e in enum_cls])
+    )
     to: Mapped[str] = mapped_column(String(255))
     provider_message_id: Mapped[str | None] = mapped_column(String(200))
     status: Mapped[str] = mapped_column(String(30), default="sent")
