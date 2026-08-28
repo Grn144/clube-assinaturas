@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn>=0.34",
-    "pydantic>=2.11",
+    "pydantic[email]>=2.11",
     "pydantic-settings>=2.7",
     "sqlalchemy>=2.0.36",
     "alembic>=1.14",
