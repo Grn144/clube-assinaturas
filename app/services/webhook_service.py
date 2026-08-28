@@ -21,9 +21,11 @@ EVENT_TARGET: dict[str, SubscriptionStatus] = {
 def _email_type_for(
     event_type: str, previous: SubscriptionStatus, target: SubscriptionStatus
 ) -> EmailType | None:
-    if target is SubscriptionStatus.ACTIVE and previous is not SubscriptionStatus.ACTIVE:
+    # boas-vindas so na primeira ativacao (pending -> active)
+    if target is SubscriptionStatus.ACTIVE and previous is SubscriptionStatus.PENDING:
         return EmailType.WELCOME
-    if event_type == "invoice.paid" and previous is SubscriptionStatus.ACTIVE:
+    # invoice.paid ativando: recorrente OU recuperacao de past_due -> recibo
+    if event_type == "invoice.paid" and target is SubscriptionStatus.ACTIVE:
         return EmailType.RECEIPT
     if target is SubscriptionStatus.PAST_DUE:
         return EmailType.PAYMENT_FAILED

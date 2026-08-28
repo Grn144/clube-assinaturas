@@ -57,3 +57,27 @@ def test_payment_failed_vai_para_past_due(db_session):
     db_session.refresh(sub)
     assert sub.status is SubscriptionStatus.PAST_DUE
     assert "Falha" in mailer.sent[0]["subject"]
+
+
+def test_checkout_completed_ativa_por_client_reference_id(db_session):
+    plano = Plan(name="Mensal", stripe_price_id="price_2", amount_cents=1990,
+                 currency="brl", interval="month", active=True)
+    cliente = subscription_repo.get_or_create_customer(db_session, "bia@exemplo.com")
+    db_session.add(plano)
+    db_session.flush()
+    sub = Subscription(customer_id=cliente.id, plan_id=plano.id,
+                       stripe_subscription_id=None,
+                       status=SubscriptionStatus.PENDING)
+    db_session.add(sub)
+    db_session.flush()
+    sub_id = sub.id
+
+    mailer = FakeMailer()
+    ev = _event("evt_3", "checkout.session.completed",
+                sub_id="sub_novo", client_ref=str(sub_id))
+    webhook_service.handle(db_session, ev, mailer)
+
+    db_session.refresh(sub)
+    assert sub.status is SubscriptionStatus.ACTIVE
+    assert sub.stripe_subscription_id == "sub_novo"
+    assert mailer.sent[0]["subject"] == "Bem-vindo ao clube!"
