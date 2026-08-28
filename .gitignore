@@ -15,6 +15,12 @@ env/
 .env
 *.pem
 
+# Banco local (SQLite)
+*.db
+
+# Scratch de execução (SDD)
+.superpowers/
+
 # Ferramentas / cache
 .pytest_cache/
 .mypy_cache/
