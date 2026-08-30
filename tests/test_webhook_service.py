@@ -81,3 +81,26 @@ def test_checkout_completed_ativa_por_client_reference_id(db_session):
     assert sub.status is SubscriptionStatus.ACTIVE
     assert sub.stripe_subscription_id == "sub_novo"
     assert mailer.sent[0]["subject"] == "Bem-vindo ao clube!"
+
+
+def test_invoice_paid_em_assinatura_ja_ativa_manda_recibo(db_session):
+    sub = _pending_sub(db_session)
+    sub.status = SubscriptionStatus.ACTIVE
+    db_session.flush()
+    mailer = FakeMailer()
+    webhook_service.handle(db_session, _event("evt_4", "invoice.paid"), mailer)
+    db_session.refresh(sub)
+    assert sub.status is SubscriptionStatus.ACTIVE
+    assert mailer.sent[0]["subject"] == "Recebemos seu pagamento"
+
+
+def test_invoice_paid_recupera_past_due_e_manda_recibo(db_session):
+    sub = _pending_sub(db_session)
+    sub.status = SubscriptionStatus.PAST_DUE
+    db_session.flush()
+    mailer = FakeMailer()
+    webhook_service.handle(db_session, _event("evt_5", "invoice.paid"), mailer)
+    db_session.refresh(sub)
+    assert sub.status is SubscriptionStatus.ACTIVE
+    assert mailer.sent[0]["subject"] == "Recebemos seu pagamento"
+    assert mailer.sent[0]["subject"] != "Bem-vindo ao clube!"

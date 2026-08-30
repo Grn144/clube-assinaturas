@@ -2,12 +2,9 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from app.adapters.mailer.fake_mailer import FakeMailer
 from app.db import get_db
 from app.domain.models import Plan
-from app.main import app, get_mailer
-
-_fake_mailer = FakeMailer()
+from app.main import app
 
 
 def _override_db(db_session):
@@ -35,9 +32,8 @@ def test_lista_planos(db_session):
 def test_webhook_assinatura_invalida_retorna_400(db_session):
     app.dependency_overrides[get_db] = _override_db(db_session)
     with patch("app.api.routes_webhooks.stripe_gateway.construct_event",
-               side_effect=ValueError("assinatura invalida")):
-        with TestClient(app) as client:
-            r = client.post("/webhooks/stripe", content=b"{}",
-                            headers={"Stripe-Signature": "x"})
+               side_effect=ValueError("assinatura invalida")), TestClient(app) as client:
+        r = client.post("/webhooks/stripe", content=b"{}",
+                        headers={"Stripe-Signature": "x"})
     app.dependency_overrides.clear()
     assert r.status_code == 400

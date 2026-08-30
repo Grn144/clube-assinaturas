@@ -26,6 +26,14 @@ postgres = ["psycopg[binary]>=3.2"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["alembic"]
+
+[tool.ruff.lint]
+# B008: Depends() em default de FastAPI e idiomatico.
+# ISC001/ISC004: concatenacao de strings adjacentes intencional em app/emails/templates.py.
+# BLE001: except Exception amplo e proposital no webhook (qualquer falha de verificacao -> 400 generico).
+ignore = ["B008", "ISC001", "ISC004", "BLE001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:slowapi.*"]

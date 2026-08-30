@@ -4,8 +4,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from app.db import Base
 import app.domain.models  # noqa: F401  (registra as tabelas na metadata)
+from app.db import Base
 
 
 @pytest.fixture
