@@ -31,8 +31,12 @@ extend-exclude = ["alembic"]
 [tool.ruff.lint]
 # B008: Depends() em default de FastAPI e idiomatico.
 # ISC001/ISC004: concatenacao de strings adjacentes intencional em app/emails/templates.py.
-# BLE001: except Exception amplo e proposital no webhook (qualquer falha de verificacao -> 400 generico).
-ignore = ["B008", "ISC001", "ISC004", "BLE001"]
+ignore = ["B008", "ISC001", "ISC004"]
+
+[tool.ruff.lint.per-file-ignores]
+# BLE001: except Exception amplo e proposital so na fronteira do webhook
+# (qualquer falha de verificacao vira 400 generico). Fora daqui, o lint continua pegando.
+"app/api/routes_webhooks.py" = ["BLE001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
